@@ -1,0 +1,32 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "description": "Budget Thuis will e-mail you a login link.",
+        "data": { "email": "E-mail address of your MijnBudget account" }
+      },
+      "link": {
+        "description": "Open the e-mail \"Uw persoonlijke inloglink\", copy the address of the \"Direct inloggen\" button (do not click it) and paste it here.",
+        "data": { "link": "Login link" }
+      }
+    },
+    "error": {
+      "cannot_connect": "Could not reach Budget Thuis.",
+      "invalid_email": "Budget Thuis rejected this e-mail address.",
+      "invalid_link": "The link is invalid, expired or already used.",
+      "invalid_auth": "Login was refused."
+    },
+    "abort": {
+      "already_configured": "This contract is already configured.",
+      "reauth_successful": "Login renewed.",
+      "wrong_contract": "This account has a different active contract."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "fixed_electricity": { "name": "Vaste kosten stroom" },
+      "contract_type": { "name": "Contract type" },
+      "contract_info_fields": { "name": "Contract-info fields" }
+    }
+  }
+}

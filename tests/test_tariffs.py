@@ -1,0 +1,50 @@
+"""Tests for parsing the contract-info payload."""
+
+from __future__ import annotations
+
+import pytest
+
+from custom_components.budget_thuis_tarieven.tariffs import (
+    KNOWN_FIELDS,
+    parse_contract_info,
+)
+
+PAYLOAD = {
+    "contractType": "Variabel",
+    "contractStartDate": "2025-03-01T00:00:00",
+    "fixedElecTariff": 7.99,
+    "someTariffs": {"normal": 0.37083, "low": "0,36640", "label": "x"},
+    "items": [{"price": 1.75062}],
+    "isActive": True,
+}
+
+
+def test_contract_type() -> None:
+    assert parse_contract_info(PAYLOAD).contract_type == "Variabel"
+
+
+def test_fixed_electricity_cost_is_a_known_field() -> None:
+    known = parse_contract_info(PAYLOAD).known
+    assert known["fixed_electricity"] == pytest.approx(7.99)
+    assert KNOWN_FIELDS["fixed_electricity"].key == "fixedElecTariff"
+    assert KNOWN_FIELDS["fixed_electricity"].unit == "EUR/month"
+
+
+def test_all_numeric_fields_are_collected_with_dotted_paths() -> None:
+    fields = parse_contract_info(PAYLOAD).numeric_fields
+    assert fields == {
+        "fixedElecTariff": pytest.approx(7.99),
+        "someTariffs.normal": pytest.approx(0.37083),
+        "someTariffs.low": pytest.approx(0.3664),
+        "items.0.price": pytest.approx(1.75062),
+    }
+
+
+def test_booleans_are_not_numbers() -> None:
+    assert "isActive" not in parse_contract_info(PAYLOAD).numeric_fields
+
+
+def test_missing_known_field_is_absent_not_zero() -> None:
+    parsed = parse_contract_info({"contractType": "Dynamisch"})
+    assert parsed.known == {}
+    assert parsed.numeric_fields == {}

@@ -1,0 +1,13 @@
+{
+  "domain": "budget_thuis_tarieven",
+  "name": "Budget Thuis Tarieven",
+  "codeowners": ["@nixel2007"],
+  "config_flow": true,
+  "dependencies": [],
+  "documentation": "https://github.com/nixel2007/budget_thuis_tarieven",
+  "integration_type": "service",
+  "iot_class": "cloud_polling",
+  "loggers": ["aiobudgetthuis"],
+  "requirements": ["aiobudgetthuis==0.1.1"],
+  "version": "0.1.0"
+}

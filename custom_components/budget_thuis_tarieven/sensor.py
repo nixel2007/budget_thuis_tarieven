@@ -97,4 +97,7 @@ class RawFieldsSensor(_Base):
     @property
     @override
     def extra_state_attributes(self) -> dict[str, Any]:
-        return {"fields": dict(self.coordinator.data.numeric_fields)}
+        return {
+            "fields": dict(self.coordinator.data.numeric_fields),
+            "payload": self.coordinator.data.payload,
+        }

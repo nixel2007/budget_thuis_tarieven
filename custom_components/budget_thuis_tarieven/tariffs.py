@@ -37,6 +37,7 @@ class ContractTariffs:
     contract_type: str | None
     known: dict[str, float] = field(default_factory=dict)
     numeric_fields: dict[str, float] = field(default_factory=dict)
+    payload: dict[str, Any] = field(default_factory=dict)
 
 
 def _number(value: Any) -> float | None:
@@ -50,6 +51,36 @@ def _number(value: Any) -> float | None:
         except ValueError:
             return None
     return None
+
+
+REDACTED = "**REDACTED**"
+_PERSONAL_KEY_PARTS = (
+    "address",
+    "street",
+    "housenumber",
+    "zipcode",
+    "postalcode",
+    "city",
+    "email",
+    "phone",
+    "iban",
+    "firstname",
+    "lastname",
+    "initials",
+)
+
+
+def _redact(value: Any) -> Any:
+    if isinstance(value, dict):
+        return {
+            key: REDACTED
+            if any(part in str(key).casefold() for part in _PERSONAL_KEY_PARTS)
+            else _redact(child)
+            for key, child in value.items()
+        }
+    if isinstance(value, list):
+        return [_redact(child) for child in value]
+    return value
 
 
 def _collect(value: Any, path: str, out: dict[str, float]) -> None:
@@ -77,4 +108,5 @@ def parse_contract_info(payload: dict[str, Any]) -> ContractTariffs:
         contract_type=contract_type if isinstance(contract_type, str) else None,
         known=known,
         numeric_fields=numeric,
+        payload=_redact(payload),
     )

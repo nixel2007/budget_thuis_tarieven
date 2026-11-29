@@ -69,6 +69,32 @@ def test_contract_info_tariff_fields_are_known(
     assert KNOWN_FIELDS[name].unit == unit
 
 
+def test_payload_is_kept_whole_with_personal_data_redacted() -> None:
+    payload = {
+        "contractType": "Variable",
+        "startDate": "2025-03-01T00:00:00",
+        "normalElecTariff": 0.4,
+        "supplyAddress": {"street": "Teststraat", "houseNumber": 1},
+        "tariffs": [
+            {"id": 0, "validFrom": "2026-11-01", "customerEmail": "a@example.com"}
+        ],
+        "contactPerson": {"firstName": "Test", "lastName": "Persoon"},
+        "iban": "NL00TEST0123456789",
+    }
+
+    assert parse_contract_info(payload).payload == {
+        "contractType": "Variable",
+        "startDate": "2025-03-01T00:00:00",
+        "normalElecTariff": 0.4,
+        "supplyAddress": "**REDACTED**",
+        "tariffs": [
+            {"id": 0, "validFrom": "2026-11-01", "customerEmail": "**REDACTED**"}
+        ],
+        "contactPerson": {"firstName": "**REDACTED**", "lastName": "**REDACTED**"},
+        "iban": "**REDACTED**",
+    }
+
+
 def test_booleans_are_not_numbers() -> None:
     assert "isActive" not in parse_contract_info(PAYLOAD).numeric_fields
 

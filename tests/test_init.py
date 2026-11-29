@@ -101,6 +101,7 @@ async def test_contract_type_and_raw_fields_sensors(
         "fixedElecTariff": pytest.approx(7.99),
         "tariffs.normal": pytest.approx(0.37083),
     }
+    assert raw.attributes["payload"] == PAYLOAD
 
 
 async def test_rotated_refresh_token_is_persisted(

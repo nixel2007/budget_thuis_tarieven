@@ -40,6 +40,35 @@ def test_all_numeric_fields_are_collected_with_dotted_paths() -> None:
     }
 
 
+REAL_SHAPE = {
+    "contractType": "Variable",
+    "normalElecTariff": 0.4,
+    "offPeakElecTariff": 0.3,
+    "normalElecReturnTariff": 0.02,
+    "normalGasTariff": 1.5,
+    "fixedElecTariff": 6.5,
+    "fixedGasTariff": 5.5,
+}
+
+
+@pytest.mark.parametrize(
+    ("name", "value", "unit"),
+    [
+        ("electricity_normal", 0.4, "EUR/kWh"),
+        ("electricity_low", 0.3, "EUR/kWh"),
+        ("electricity_return", 0.02, "EUR/kWh"),
+        ("gas", 1.5, "EUR/m³"),
+        ("fixed_electricity", 6.5, "EUR/month"),
+        ("fixed_gas", 5.5, "EUR/month"),
+    ],
+)
+def test_contract_info_tariff_fields_are_known(
+    name: str, value: float, unit: str
+) -> None:
+    assert parse_contract_info(REAL_SHAPE).known[name] == pytest.approx(value)
+    assert KNOWN_FIELDS[name].unit == unit
+
+
 def test_booleans_are_not_numbers() -> None:
     assert "isActive" not in parse_contract_info(PAYLOAD).numeric_fields
 

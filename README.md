@@ -3,11 +3,19 @@
 Unofficial Home Assistant integration that reads the tariffs of your
 Budget Thuis (formerly Budget Energie) energy contract once a day.
 
-**Status: prototype.** Only the fixed electricity supply cost
-(`fixedElecTariff`) is mapped to a sensor so far. The diagnostic sensor
-*Contract-info fields* lists every numeric field the API returns, so the
-remaining tariffs (normal/low electricity, gas, fixed gas cost) can be mapped
-once a real payload has been seen.
+**Status: prototype**, verified with a variable contract.
+
+| Sensor | contract-info field | Unit |
+|---|---|---|
+| Normaaltarief stroom | `normalElecTariff` | EUR/kWh |
+| Daltarief stroom | `offPeakElecTariff` | EUR/kWh |
+| Terugleververgoeding stroom | `normalElecReturnTariff` | EUR/kWh |
+| Gastarief | `normalGasTariff` | EUR/m³ |
+| Vaste kosten stroom | `fixedElecTariff` | EUR/month |
+| Vaste kosten gas | `fixedGasTariff` | EUR/month |
+
+Amounts include btw. The diagnostic sensor *Contract-info fields* lists every
+numeric field the API returns, to map fields of other contract types.
 
 ## How it works
 

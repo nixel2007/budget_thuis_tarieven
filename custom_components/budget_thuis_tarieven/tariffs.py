@@ -1,9 +1,9 @@
 """Parse the contract-info payload of the Budget Thuis app API.
 
-Only ``fixedElecTariff`` is confirmed (aiobudgetthuis reads it as the fixed
-supply cost). The names of the other tariff fields are not documented, so
-every numeric field is also collected under its dotted path; once a real
-payload shows which path holds which tariff, it goes into KNOWN_FIELDS.
+KNOWN_FIELDS holds the fields confirmed against the MijnBudget portal's
+"Jouw tarieven per periode" for a variable contract (amounts incl. btw).
+Every numeric field is also collected under its dotted path, so fields of
+other contract types can be mapped from a real payload.
 """
 
 from __future__ import annotations
@@ -21,7 +21,12 @@ class KnownField:
 
 
 KNOWN_FIELDS: dict[str, KnownField] = {
+    "electricity_normal": KnownField(key="normalElecTariff", unit="EUR/kWh"),
+    "electricity_low": KnownField(key="offPeakElecTariff", unit="EUR/kWh"),
+    "electricity_return": KnownField(key="normalElecReturnTariff", unit="EUR/kWh"),
+    "gas": KnownField(key="normalGasTariff", unit="EUR/m³"),
     "fixed_electricity": KnownField(key="fixedElecTariff", unit="EUR/month"),
+    "fixed_gas": KnownField(key="fixedGasTariff", unit="EUR/month"),
 }
 
 

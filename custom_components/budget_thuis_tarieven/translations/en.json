@@ -24,7 +24,12 @@
   },
   "entity": {
     "sensor": {
+      "electricity_normal": { "name": "Normaaltarief stroom" },
+      "electricity_low": { "name": "Daltarief stroom" },
+      "electricity_return": { "name": "Terugleververgoeding stroom" },
+      "gas": { "name": "Gastarief" },
       "fixed_electricity": { "name": "Vaste kosten stroom" },
+      "fixed_gas": { "name": "Vaste kosten gas" },
       "contract_type": { "name": "Contract type" },
       "contract_info_fields": { "name": "Contract-info fields" }
     }

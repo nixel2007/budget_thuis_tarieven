@@ -4,16 +4,18 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any, override
 
-from homeassistant.components.sensor import SensorEntity
+from homeassistant.components.sensor import SensorDeviceClass, SensorEntity
 from homeassistant.const import EntityCategory
 from homeassistant.helpers.device_registry import DeviceEntryType, DeviceInfo
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .const import CONF_CONTRACT_ID, DOMAIN
 from .coordinator import TarievenCoordinator
-from .tariffs import KNOWN_FIELDS
+from .tariffs import DATE_FIELDS, KNOWN_FIELDS
 
 if TYPE_CHECKING:
+    from datetime import date
+
     from homeassistant.core import HomeAssistant
     from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
@@ -30,6 +32,7 @@ async def async_setup_entry(
     entities: list[SensorEntity] = [
         KnownTariffSensor(coordinator, name) for name in KNOWN_FIELDS
     ]
+    entities += [ContractDateSensor(coordinator, name) for name in DATE_FIELDS]
     entities += [ContractTypeSensor(coordinator), RawFieldsSensor(coordinator)]
     async_add_entities(entities)
 
@@ -63,6 +66,23 @@ class KnownTariffSensor(_Base):
     @override
     def native_value(self) -> float | None:
         return self.coordinator.data.known.get(self._name)
+
+
+class ContractDateSensor(_Base):
+    """A contract date (start, end, end of the fixed-price period)."""
+
+    _attr_device_class = SensorDeviceClass.DATE
+    _attr_entity_category = EntityCategory.DIAGNOSTIC
+
+    def __init__(self, coordinator: TarievenCoordinator, name: str) -> None:
+        """Bind to one DATE_FIELDS entry."""
+        super().__init__(coordinator, name)
+        self._name = name
+
+    @property
+    @override
+    def native_value(self) -> date | None:
+        return self.coordinator.data.dates.get(self._name)
 
 
 class ContractTypeSensor(_Base):

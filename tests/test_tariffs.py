@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from datetime import date
+
 import pytest
 
 from custom_components.budget_thuis_tarieven.tariffs import (
@@ -92,6 +94,30 @@ def test_payload_is_kept_whole_with_personal_data_redacted() -> None:
         ],
         "contactPerson": {"firstName": "**REDACTED**", "lastName": "**REDACTED**"},
         "iban": "**REDACTED**",
+    }
+
+
+def test_contract_dates_are_parsed() -> None:
+    parsed = parse_contract_info(
+        {
+            "contractStartDate": "2025-04-11T00:00:00",
+            "contractEndDate": "2027-04-10T00:00:00",
+            "contractFixedPricePeriodEndDate": None,
+        }
+    )
+    assert parsed.dates == {
+        "contract_start": date(2025, 4, 11),
+        "contract_end": date(2027, 4, 10),
+        "fixed_price_end": None,
+    }
+
+
+def test_unparseable_or_missing_dates_are_none() -> None:
+    parsed = parse_contract_info({"contractStartDate": "soon"})
+    assert parsed.dates == {
+        "contract_start": None,
+        "contract_end": None,
+        "fixed_price_end": None,
     }
 
 

@@ -32,6 +32,8 @@ if TYPE_CHECKING:
 
 PAYLOAD = {
     "contractType": "Variabel",
+    "contractStartDate": "2025-04-11T00:00:00",
+    "contractEndDate": None,
     "fixedElecTariff": 7.99,
     "tariffs": {"normal": 0.37083},
 }
@@ -102,6 +104,19 @@ async def test_contract_type_and_raw_fields_sensors(
         "tariffs.normal": pytest.approx(0.37083),
     }
     assert raw.attributes["payload"] == PAYLOAD
+
+
+async def test_contract_date_sensors(
+    hass: HomeAssistant, entry: MockConfigEntry, api: MagicMock
+) -> None:
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+
+    start = hass.states.get(_entity_id(hass, "contract_start"))
+    assert start.state == "2025-04-11"
+    assert start.attributes["device_class"] == "date"
+    assert hass.states.get(_entity_id(hass, "contract_end")).state == "unknown"
+    assert hass.states.get(_entity_id(hass, "fixed_price_end")).state == "unknown"
 
 
 async def test_rotated_refresh_token_is_persisted(

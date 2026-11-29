@@ -9,6 +9,7 @@ other contract types can be mapped from a real payload.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from datetime import date
 from typing import Any
 
 
@@ -38,6 +39,7 @@ class ContractTariffs:
     known: dict[str, float] = field(default_factory=dict)
     numeric_fields: dict[str, float] = field(default_factory=dict)
     payload: dict[str, Any] = field(default_factory=dict)
+    dates: dict[str, date | None] = field(default_factory=dict)
 
 
 def _number(value: Any) -> float | None:
@@ -51,6 +53,22 @@ def _number(value: Any) -> float | None:
         except ValueError:
             return None
     return None
+
+
+DATE_FIELDS: dict[str, str] = {
+    "contract_start": "contractStartDate",
+    "contract_end": "contractEndDate",
+    "fixed_price_end": "contractFixedPricePeriodEndDate",
+}
+
+
+def _date(value: Any) -> date | None:
+    if not isinstance(value, str):
+        return None
+    try:
+        return date.fromisoformat(value[:10])
+    except ValueError:
+        return None
 
 
 REDACTED = "**REDACTED**"
@@ -109,4 +127,5 @@ def parse_contract_info(payload: dict[str, Any]) -> ContractTariffs:
         known=known,
         numeric_fields=numeric,
         payload=_redact(payload),
+        dates={name: _date(payload.get(key)) for name, key in DATE_FIELDS.items()},
     )

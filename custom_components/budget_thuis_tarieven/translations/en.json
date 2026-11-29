@@ -30,6 +30,9 @@
       "gas": { "name": "Gastarief" },
       "fixed_electricity": { "name": "Vaste kosten stroom" },
       "fixed_gas": { "name": "Vaste kosten gas" },
+      "contract_start": { "name": "Contract start" },
+      "contract_end": { "name": "Contract end" },
+      "fixed_price_end": { "name": "End of fixed-price period" },
       "contract_type": { "name": "Contract type" },
       "contract_info_fields": { "name": "Contract-info fields" }
     }

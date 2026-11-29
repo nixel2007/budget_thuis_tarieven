@@ -14,7 +14,12 @@ Budget Thuis (formerly Budget Energie) energy contract once a day.
 | Vaste kosten stroom | `fixedElecTariff` | EUR/month |
 | Vaste kosten gas | `fixedGasTariff` | EUR/month |
 
-Amounts include btw. The diagnostic sensor *Contract-info fields* lists every
+Amounts include btw. The API returns only the current tariffs, not those
+of the next period.
+
+Diagnostic sensors: *Contract type*, *Contract start*, *Contract end* and
+*End of fixed-price period* (dates, unknown when the contract has none). The
+diagnostic sensor *Contract-info fields* lists every
 numeric field the API returns, to map fields of other contract types.
 
 ## How it works
